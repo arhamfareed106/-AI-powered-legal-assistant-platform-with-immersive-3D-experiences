@@ -1,0 +1,55 @@
+{
+  "short_name": "AI Lawyer",
+  "name": "AI Lawyer Platform",
+  "description": "Your intelligent legal assistant with immersive 3D experiences",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#1a365d",
+  "background_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "categories": ["productivity", "business", "legal"],
+  "shortcuts": [
+    {
+      "name": "Chat",
+      "short_name": "Chat",
+      "description": "Start a new chat with AI Lawyer",
+      "url": "/chat",
+      "icons": [{ "src": "chat-icon.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Documents",
+      "short_name": "Docs",
+      "description": "Manage your legal documents",
+      "url": "/documents",
+      "icons": [{ "src": "docs-icon.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "View your dashboard",
+      "url": "/dashboard",
+      "icons": [{ "src": "dashboard-icon.png", "sizes": "96x96" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

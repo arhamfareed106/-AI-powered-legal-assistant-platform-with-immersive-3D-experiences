@@ -1,0 +1,363 @@
+/* 3D Components CSS */
+
+/* WebGL Canvas Container */
+.webgl-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: auto;
+}
+
+.webgl-container.background {
+  pointer-events: none;
+}
+
+.webgl-container.interactive {
+  pointer-events: auto;
+}
+
+/* Canvas styling */
+.webgl-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* 3D Scene overlays */
+.scene-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.scene-overlay.interactive {
+  pointer-events: auto;
+}
+
+/* Loading overlay for 3D models */
+.model-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.model-loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(212, 175, 55, 0.3);
+  border-top-color: #D4AF37;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.model-loading-text {
+  color: #D4AF37;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 3D Model container */
+.model-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Controls overlay */
+.controls-overlay {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 9999px;
+  z-index: 20;
+}
+
+.control-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.control-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #D4AF37;
+  color: #D4AF37;
+}
+
+.control-button.active {
+  background: #D4AF37;
+  border-color: #D4AF37;
+  color: white;
+}
+
+/* Info tooltip for 3D objects */
+.object-tooltip {
+  position: absolute;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 30;
+  transform: translate(-50%, -100%);
+  margin-top: -0.5rem;
+}
+
+.object-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.9);
+}
+
+/* Courtroom scene specific */
+.courtroom-scene {
+  position: relative;
+}
+
+.courtroom-label {
+  position: absolute;
+  padding: 0.25rem 0.5rem;
+  background: rgba(26, 54, 93, 0.9);
+  color: white;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  pointer-events: none;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+}
+
+/* Avatar container */
+.avatar-container {
+  position: relative;
+  width: 100%;
+  height: 400px;
+}
+
+.avatar-emotion-indicator {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+/* Legal visualizer */
+.legal-visualizer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.visualization-node {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #D4AF37;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.visualization-node:hover {
+  transform: scale(1.5);
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.8);
+}
+
+.visualization-node.selected {
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 1);
+}
+
+.visualization-connection {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.5), transparent);
+  transform-origin: left center;
+}
+
+/* Particle effects */
+.particle-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: rgba(212, 175, 55, 0.6);
+  border-radius: 50%;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Document 3D viewer */
+.document-3d-viewer {
+  position: relative;
+  perspective: 1000px;
+}
+
+.document-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.document-page.flipped {
+  transform: rotateY(-180deg);
+}
+
+.document-page-front,
+.document-page-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  background: white;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.document-page-back {
+  transform: rotateY(180deg);
+}
+
+/* Evidence viewer */
+.evidence-viewer {
+  position: relative;
+}
+
+.evidence-item {
+  position: absolute;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.evidence-item:hover {
+  transform: scale(1.1);
+  filter: brightness(1.2);
+}
+
+.evidence-item.highlighted {
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+/* Law library 3D */
+.law-library-3d {
+  position: relative;
+}
+
+.book-spine {
+  position: absolute;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.book-spine:hover {
+  transform: translateZ(10px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.book-spine.selected {
+  transform: translateZ(20px);
+  box-shadow: 0 8px 16px rgba(212, 175, 55, 0.4);
+}
+
+/* Gavel animation */
+.gavel-animation {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: gavelStrike 1s ease-in-out;
+}
+
+@keyframes gavelStrike {
+  0% {
+    transform: translateX(-50%) rotate(-45deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  100% {
+    transform: translateX(-50%) rotate(-45deg);
+  }
+}
+
+/* Page flip animation */
+.page-flip {
+  transform-origin: left center;
+  animation: pageFlip 0.6s ease;
+}
+
+@keyframes pageFlip {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .controls-overlay {
+    bottom: 1rem;
+    padding: 0.5rem;
+  }
+  
+  .control-button {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .object-tooltip {
+    font-size: 0.625rem;
+  }
+}
