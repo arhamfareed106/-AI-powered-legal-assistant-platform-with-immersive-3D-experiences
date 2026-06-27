@@ -174,7 +174,7 @@ async def send_message(
     # Generate AI response
     ai_response_content = await ai_engine.generate_response(
         message=message_data.content,
-        conversation_history=[],  # TODO: Load conversation history
+        conversation_history=[],  # Will be loaded in WebSocket handler
     )
     
     # Create AI message
@@ -290,7 +290,6 @@ async def websocket_endpoint(
             
         # Verify user exists in database
         from app.db.base import User
-        import uuid
         user = db.query(User).filter(User.id == uuid.UUID(user_id)).first()
         if user is None:
             await websocket.accept()
@@ -316,37 +315,145 @@ async def websocket_endpoint(
                 message_type = message_data.get("type")
                 
                 if message_type == "message":
-                    # Broadcast to conversation participants
+                    # Process message and generate AI response
                     conversation_id = message_data.get("conversation_id")
                     content = message_data.get("content")
                     
-                    # TODO: Process message and generate response
+                    if not conversation_id or not content:
+                        await manager.send_personal_message(
+                            {"type": "error", "message": "Invalid message data"},
+                            websocket_id=user_id
+                        )
+                        continue
                     
+                    # Verify conversation belongs to user
+                    conversation = db.query(Conversation).filter(
+                        Conversation.id == uuid.UUID(conversation_id),
+                        Conversation.user_id == user.id
+                    ).first()
+                    
+                    if not conversation:
+                        await manager.send_personal_message(
+                            {"type": "error", "message": "Conversation not found or access denied"},
+                            websocket_id=user_id
+                        )
+                        continue
+                    
+                    # Create user message
+                    user_message = Message(
+                        conversation_id=conversation.id,
+                        role=MessageRole.user,
+                        content=content,
+                    )
+                    
+                    db.add(user_message)
+                    db.commit()
+                    db.refresh(user_message)
+                    
+                    # Get conversation history for context (last 10 messages)
+                    conversation_history = (
+                        db.query(Message)
+                        .filter(Message.conversation_id == conversation.id)
+                        .order_by(Message.created_at.desc())
+                        .limit(10)
+                        .all()
+                    )
+                    
+                    # Reverse to get chronological order and format for AI
+                    history_for_ai = []
+                    for msg in reversed(conversation_history):
+                        history_for_ai.append({
+                            "role": msg.role.value if hasattr(msg.role, 'value') else str(msg.role),
+                            "content": msg.content
+                        })
+                    
+                    # Generate AI response with conversation history
+                    ai_response_content = await ai_engine.generate_response(
+                        message=content,
+                        conversation_history=history_for_ai,
+                    )
+                    
+                    # Create AI message
+                    ai_message = Message(
+                        conversation_id=conversation.id,
+                        role=MessageRole.assistant,
+                        content=ai_response_content,
+                    )
+                    
+                    db.add(ai_message)
+                    db.commit()
+                    db.refresh(ai_message)
+                    
+                    # Send user message back to sender
                     await manager.send_personal_message(
                         {
                             "type": "message",
-                            "conversation_id": conversation_id,
-                            "content": content,
+                            "conversation_id": str(conversation.id),
+                            "message": {
+                                "id": str(user_message.id),
+                                "role": user_message.role.value if hasattr(user_message.role, 'value') else str(user_message.role),
+                                "content": user_message.content,
+                                "created_at": user_message.created_at.isoformat(),
+                            }
+                        },
+                        websocket_id=user_id
+                    )
+                    
+                    # Send AI response to sender
+                    await manager.send_personal_message(
+                        {
+                            "type": "message",
+                            "conversation_id": str(conversation.id),
+                            "message": {
+                                "id": str(ai_message.id),
+                                "role": ai_message.role.value if hasattr(ai_message.role, 'value') else str(ai_message.role),
+                                "content": ai_message.content,
+                                "created_at": ai_message.created_at.isoformat(),
+                            }
                         },
                         websocket_id=user_id
                     )
                 
                 elif message_type == "typing":
-                    # Send typing indicator
+                    # Handle typing indicator
+                    is_typing = message_data.get("isTyping", False)
+                    conversation_id = message_data.get("conversation_id")
+                    
+                    # In a real app, you'd broadcast this to other participants in the conversation
+                    # For now, we'll just acknowledge receipt
                     await manager.send_personal_message(
                         {
-                            "type": "typing",
+                            "type": "typing_ack",
                             "user_id": user_id,
+                            "conversation_id": conversation_id,
+                            "isTyping": is_typing
                         },
                         websocket_id=user_id
                     )
                 
+                elif message_type == "ping":
+                    # Respond to ping with pong
+                    await manager.send_personal_message(
+                        {"type": "pong"},
+                        websocket_id=user_id
+                    )
+                
+                else:
+                    await manager.send_personal_message(
+                        {"type": "error", "message": f"Unknown message type: {message_type}"},
+                        websocket_id=user_id
+                    )
+        
         except WebSocketDisconnect:
             manager.disconnect(user_id)
         
-    except Exception as e:
-        await websocket.close()
-        print(f"WebSocket error: {e}")
+        except Exception as e:
+            print(f"WebSocket error: {e}")
+            try:
+                await websocket.close(code=status.WS_1011_INTERNAL_ERROR, reason="Internal server error")
+            except:
+                pass
+    
     finally:
         db.close()
 

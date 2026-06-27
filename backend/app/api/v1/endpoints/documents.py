@@ -9,8 +9,10 @@ from app.db.session import get_db
 from app.db.base import User, Document, DocumentType
 from app.api.v1.dependencies.auth import get_current_user
 from app.core.config import settings
+from app.core.ai_engine import LegalAIEngine
 
 router = APIRouter()
+ai_engine = LegalAIEngine()
 
 # File validation constants
 ALLOWED_EXTENSIONS = {'.pdf', '.doc', '.docx', '.txt', '.jpg', '.jpeg', '.png'}
@@ -22,8 +24,6 @@ class FileValidator:
     @staticmethod
     def validate_file_size(file: UploadFile) -> bool:
         """Validate file size"""
-        # Note: This is approximate as we don't want to read entire file
-        # In production, you might want to use file.seek and file.tell
         return file.size <= MAX_FILE_SIZE if hasattr(file, 'size') else True
     
     @staticmethod
@@ -60,7 +60,6 @@ class FileValidator:
             return False, f"File size exceeds {MAX_FILE_SIZE // (1024*1024)}MB limit"
             
         return True, None
-
 
 class FileStorage:
     """Handles secure file storage operations"""
@@ -100,16 +99,14 @@ class FileStorage:
         """Get full file path"""
         return self.upload_dir / filename
 
-
 # Initialize storage
 file_storage = FileStorage(settings.UPLOAD_DIR if hasattr(settings, 'UPLOAD_DIR') else "uploads")
-
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
 async def upload_document(
     file: UploadFile = File(...),
     title: str = None,
-    type: DocumentType = DocumentType.contract,
+    doc_type: DocumentType = DocumentType.contract,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -139,7 +136,7 @@ async def upload_document(
     document = Document(
         user_id=current_user.id,
         title=title,
-        type=type,
+        type=doc_type,
         file_path=file_path,
         file_size=file_size,
         content="",  # Content can be extracted later if needed
@@ -163,7 +160,6 @@ async def upload_document(
         "created_at": document.created_at
     }
 
-
 @router.get("/", response_model=List[dict])
 async def get_documents(
     current_user: User = Depends(get_current_user),
@@ -182,7 +178,6 @@ async def get_documents(
         }
         for doc in documents
     ]
-
 
 @router.get("/{document_id}")
 async def get_document(
@@ -213,12 +208,11 @@ async def get_document(
         "metadata": document.metadata_
     }
 
-
 @router.put("/{document_id}")
 async def update_document(
     document_id: uuid.UUID,
     title: str = None,
-    type: DocumentType = None,
+    doc_type: DocumentType = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -237,9 +231,10 @@ async def update_document(
     # Update fields if provided
     if title is not None:
         document.title = title
-    if type is not None:
-        document.type = type
+    if doc_type is not None:
+        document.type = doc_type
     
+    document.updated_at = datetime.utcnow()
     db.commit()
     db.refresh(document)
     
@@ -249,7 +244,6 @@ async def update_document(
         "type": document.type,
         "message": "Document updated successfully"
     }
-
 
 @router.delete("/{document_id}")
 async def delete_document(
@@ -279,7 +273,6 @@ async def delete_document(
     
     return {"message": "Document deleted successfully"}
 
-
 @router.post("/{document_id}/analyze")
 async def analyze_document(
     document_id: uuid.UUID,
@@ -298,28 +291,54 @@ async def analyze_document(
             detail="Document not found"
         )
     
-    # TODO: Integrate with actual AI service
-    # For now, return mock analysis
-    analysis_results = {
-        "summary": "This is a mock AI analysis of the document.",
-        "key_points": [
-            "Document appears to be a legal contract",
-            "Contains standard clauses and provisions",
-            "No obvious red flags detected"
-        ],
-        "risk_level": "low",
-        "suggestions": [
-            "Consider adding confidentiality clause",
-            "Review termination conditions"
-        ]
-    }
+    # Extract text from document if not already done
+    # For simplicity, we'll use the file content or placeholder text
+    # In production, you'd use libraries like PyPDF2, python-docx, etc.
+    text_to_analyze = document.content
     
-    return {
-        "document_id": str(document.id),
-        "analysis": analysis_results,
-        "analyzed_at": document.updated_at
-    }
-
+    # If no content extracted yet, use filename as placeholder or extract based on file type
+    if not text_to_analyze:
+        # This is a simplified version - in production you'd extract text based on file type
+        text_to_analyze = f"Document: {document.filename}\nType: {document.type}\nSize: {document.file_size} bytes"
+        
+        # Try to extract text based on file extension for demo purposes
+        file_ext = Path(document.filename or "").suffix.lower()
+        if file_ext == '.txt' and document.file_path and os.path.exists(document.file_path):
+            try:
+                async with aiofiles.open(document.file_path, 'r', encoding='utf-8') as f:
+                    text_to_analyze = await f.read()
+            except:
+                text_to_analyze = "Unable to extract text content"
+    
+    # Perform AI analysis
+    try:
+        analysis_result = await ai_engine.analyze_legal_text(
+            text=text_to_analyze,
+            text_type=document.type.value if hasattr(document.type, 'value') else str(document.type),
+            max_tokens=1500
+        )
+        
+        # Update document with analysis results
+        document.content = text_to_analyze[:5000]  # Store first 5000 chars as preview
+        document.metadata_ = {
+            **document.metadata_,
+            "analysis": analysis_result,
+            "analyzed_at": datetime.utcnow().isoformat()
+        }
+        
+        db.commit()
+        db.refresh(document)
+        
+        return {
+            "document_id": str(document.id),
+            "analysis": analysis_result,
+            "analyzed_at": document.metadata_.get("analyzed_at")
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Analysis failed: {str(e)}"
+        )
 
 @router.post("/{document_id}/sign")
 async def sign_document(
@@ -340,24 +359,25 @@ async def sign_document(
             detail="Document not found"
         )
     
-    # Update document with signature
+    # Initialize signature if not exists
     if not document.signature:
         document.signature = {}
     
+    # Update document with signature
     document.signature.update({
         "signed_by": str(current_user.id),
-        "signed_at": signature_data.get("timestamp"),
+        "signed_at": signature_data.get("timestamp", datetime.utcnow().isoformat()),
         "signature_type": signature_data.get("type", "electronic"),
         "signature_data": signature_data.get("data", {})
     })
     
+    document.updated_at = datetime.utcnow()
     db.commit()
     
     return {
         "message": "Document signed successfully",
         "signature": document.signature
     }
-
 
 @router.post("/{document_id}/share")
 async def share_document(
@@ -379,14 +399,25 @@ async def share_document(
             detail="Document not found"
         )
     
-    # TODO: Implement actual sharing logic
-    # For now, just return success
+    # TODO: Implement actual sharing logic with permissions
+    # For now, just update metadata
+    if "shared_with" not in document.metadata_:
+        document.metadata_["shared_with"] = []
+    
+    document.metadata_["shared_with"].append({
+        "email": email,
+        "permissions": permissions,
+        "shared_at": datetime.utcnow().isoformat()
+    })
+    
+    document.updated_at = datetime.utcnow()
+    db.commit()
+    
     return {
         "message": f"Document shared with {email}",
         "permissions": permissions,
-        "shared_at": document.updated_at
+        "shared_at": document.metadata_["shared_with"][-1]["shared_at"]
     }
-
 
 @router.get("/{document_id}/download")
 async def download_document(
