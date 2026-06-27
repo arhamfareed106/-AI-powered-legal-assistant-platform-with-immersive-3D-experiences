@@ -317,3 +317,4 @@ Built with ❤️ by the AI Lawyer Platform Team
 - Email: support@ailawyer.com
 - Discord: https://discord.gg/ailawyer
 "# -AI-powered-legal-assistant-platform-with-immersive-3D-experiences" 
+"# AI-powered-legal-assistant-platform-with-immersive-3D-experiences-full-stack" 
