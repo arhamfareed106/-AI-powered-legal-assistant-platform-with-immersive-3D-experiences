@@ -262,8 +262,7 @@ async def archive_conversation(
 @router.websocket("/ws")
 async def websocket_endpoint(
     websocket: WebSocket,
-    token: Optional[str] = Query(None),
-    db: Session = Depends(get_db)
+    token: Optional[str] = Query(None)
 ):
     """WebSocket endpoint for real-time chat"""
     # Authenticate WebSocket connection
@@ -271,6 +270,10 @@ async def websocket_endpoint(
         await websocket.accept()
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Authentication token required")
         return
+    
+    # Create database session manually
+    from app.db.session import SessionLocal
+    db = SessionLocal()
     
     try:
         # Validate JWT token
@@ -340,10 +343,12 @@ async def websocket_endpoint(
                 
         except WebSocketDisconnect:
             manager.disconnect(user_id)
-    
+        
     except Exception as e:
         await websocket.close()
         print(f"WebSocket error: {e}")
+    finally:
+        db.close()
 
 
 @router.post("/analyze")

@@ -100,6 +100,44 @@ export const updateProfile = createAsyncThunk(
   }
 );
 
+// 2FA Thunks
+export const setup2FA = createAsyncThunk(
+  'auth/setup2FA',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const { token } = getState().auth;
+      const response = await authService.setup2FA();
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.detail || '2FA setup failed');
+    }
+  }
+);
+
+export const verify2FA = createAsyncThunk(
+  'auth/verify2FA',
+  async (code, { getState, rejectWithValue }) => {
+    try {
+      const response = await authService.verify2FA(code);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.detail || '2FA verification failed');
+    }
+  }
+);
+
+export const disable2FA = createAsyncThunk(
+  'auth/disable2FA',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const response = await authService.disable2FA();
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.detail || '2FA disable failed');
+    }
+  }
+);
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,

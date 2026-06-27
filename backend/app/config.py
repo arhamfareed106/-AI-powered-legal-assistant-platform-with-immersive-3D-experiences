@@ -1,66 +1,34 @@
-from pydantic_settings import BaseSettings
-from typing import Optional
 import os
+from dotenv import load_dotenv
+from typing import Optional
 
+load_dotenv()  # Load environment variables from .env file
 
-class Settings(BaseSettings):
-    # Application
-    APP_NAME: str = "AI Lawyer Platform"
-    APP_VERSION: str = "1.0.0"
-    DEBUG: bool = False
-    API_PREFIX: str = "/api/v1"
-    
-    # Database - Use SQLite for local testing, PostgreSQL for production
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./ailawyer.db")
-    DATABASE_ASYNC_URL: str = os.getenv("DATABASE_ASYNC_URL", "sqlite+aiosqlite:///./ailawyer.db")
-    
-    # Redis
-    REDIS_URL: str = "redis://localhost:6379"
-    
+class Settings:
     # Security
-    SECRET_KEY: str = "your-secret-key-change-in-production"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    SECRET_KEY: str = os.getenv("SECRET_KEY")
+    if not SECRET_KEY or SECRET_KEY == "your-secret-key-here":
+        raise ValueError("SECRET_KEY must be set in environment variables and not be the default placeholder")
     
-    # CORS
-    CORS_ORIGINS: list = [
-        "http://localhost:3000",
-        "http://localhost:8000",
-    ]
+    # Algorithm for JWT
+    ALGORITHM: str = os.getenv("ALGORITHM", "HS256")
     
-    # AI Services
-    OPENAI_API_KEY: Optional[str] = None
-    ANTHROPIC_API_KEY: Optional[str] = None
-    PINECONE_API_KEY: Optional[str] = None
-    PINECONE_ENVIRONMENT: str = "us-west1-gcp"
-    PINECONE_INDEX: str = "legal-documents"
+    # Access token expiration minutes
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
     
-    # Elasticsearch
-    ELASTICSEARCH_URL: str = "http://localhost:9200"
+    # Refresh token expiration days
+    REFRESH_TOKEN_EXPIRE_DAYS: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
     
-    # WebSocket
-    WS_MESSAGE_QUEUE: str = "ws_messages"
+    # Database
+    DATABASE_URL: Optional[str] = os.getenv("DATABASE_URL")
     
-    # File Storage
-    MAX_UPLOAD_SIZE: int = 10 * 1024 * 1024  # 10MB
-    UPLOAD_DIR: str = "uploads"
-    ALLOWED_EXTENSIONS: set = {"pdf", "doc", "docx", "txt", "jpg", "png"}
+    # Project name
+    PROJECT_NAME: str = os.getenv("PROJECT_NAME", "AI Lawyer Platform")
     
-    # Email
-    SENDGRID_API_KEY: Optional[str] = None
-    EMAIL_FROM: str = "noreply@ailawyer.com"
+    # Version
+    VERSION: str = os.getenv("VERSION", "1.0.0")
     
-    # Payments
-    STRIPE_SECRET_KEY: Optional[str] = None
-    STRIPE_WEBHOOK_SECRET: Optional[str] = None
-    
-    # Rate Limiting
-    RATE_LIMIT_PER_MINUTE: int = 60
-    
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
-
+    # API prefix
+    API_V1_STR: str = "/api/v1"
 
 settings = Settings()

@@ -92,6 +92,32 @@ export const generateDocument = createAsyncThunk(
   }
 );
 
+export const deleteConversation = createAsyncThunk(
+  'chat/deleteConversation',
+  async (conversationId, { getState, rejectWithValue }) => {
+    try {
+      const { token } = getState().auth;
+      const response = await chatService.deleteConversation(token, conversationId);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to delete conversation');
+    }
+  }
+);
+
+export const archiveConversation = createAsyncThunk(
+  'chat/archiveConversation',
+  async (conversationId, { getState, rejectWithValue }) => {
+    try {
+      const { token } = getState().auth;
+      const response = await chatService.archiveConversation(token, conversationId);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to archive conversation');
+    }
+  }
+);
+
 const chatSlice = createSlice({
   name: 'chat',
   initialState,

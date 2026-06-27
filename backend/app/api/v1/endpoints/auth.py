@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Form
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
@@ -7,10 +7,22 @@ from passlib.context import CryptContext
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 import uuid
+import pyotp
+import qrcode
+import io
+import base64
+import secrets
 
 from app.db.session import get_db
 from app.db.base import User, UserRole, SubscriptionTier
 from app.config import settings
+from app.core.security.totp import (
+    generate_totp_secret,
+    generate_totp_uri,
+    generate_qr_code,
+    verify_totp,
+    generate_backup_codes
+)
 
 router = APIRouter()
 
@@ -43,9 +55,29 @@ class UserResponse(BaseModel):
     role: UserRole
     subscription_tier: SubscriptionTier
     email_verified: bool
+    two_factor_enabled: bool = False
 
     class Config:
         from_attributes = True
+
+
+# 2FA Pydantic models
+class TOTPSetupResponse(BaseModel):
+    secret: str
+    qr_code: str
+    backup_codes: List[str]
+
+
+class TOTPVerifyRequest(BaseModel):
+    code: str
+
+
+class TOTPVerifyResponse(BaseModel):
+    message: str
+
+
+class TOTPDisableResponse(BaseModel):
+    message: str
 
 
 # Helper functions
@@ -173,7 +205,7 @@ async def logout(
 
 @router.post("/refresh")
 async def refresh_token(
-    refresh_token: str,
+    refresh_token: str = Form(...),
     db: Session = Depends(get_db)
 ):
     """Refresh access token"""
@@ -253,22 +285,62 @@ async def reset_password(email: EmailStr, db: Session = Depends(get_db)):
     return {"message": "If the email exists, a reset link has been sent"}
 
 
-@router.post("/2fa/enable")
-async def enable_2fa(
+@router.post("/2fa/setup", response_model=TOTPSetupResponse)
+async def setup_2fa(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Enable two-factor authentication"""
-    # TODO: Implement 2FA with TOTP
-    return {"message": "2FA enabled successfully"}
+    """Generate QR code and secret for 2FA setup"""
+    # Generate secret
+    secret = generate_totp_secret()
+    current_user.two_factor_secret = secret
+    db.commit()
+    
+    # Generate QR code
+    totp_uri = generate_totp_uri(secret, current_user.email)
+    qr_code = generate_qr_code(totp_uri)
+    
+    # Generate backup codes
+    backup_codes = generate_backup_codes()
+    
+    return {
+        "secret": secret,
+        "qr_code": qr_code,
+        "backup_codes": backup_codes
+    }
 
 
-@router.post("/2fa/verify")
+@router.post("/2fa/verify", response_model=TOTPVerifyResponse)
 async def verify_2fa(
-    code: str,
+    verify_data: TOTPVerifyRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Verify two-factor authentication code"""
-    # TODO: Implement 2FA verification
-    return {"message": "2FA code verified"}
+    """Verify TOTP code and enable 2FA"""
+    if not current_user.two_factor_secret:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2FA setup not initiated. Please setup 2FA first."
+        )
+    
+    if verify_totp(current_user.two_factor_secret, verify_data.code):
+        current_user.two_factor_enabled = True
+        db.commit()
+        return {"message": "2FA enabled successfully"}
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid 2FA code"
+        )
+
+
+@router.post("/2fa/disable", response_model=TOTPDisableResponse)
+async def disable_2fa(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Disable 2FA"""
+    current_user.two_factor_enabled = False
+    current_user.two_factor_secret = None
+    db.commit()
+    return {"message": "2FA disabled successfully"}

@@ -67,6 +67,7 @@ class User(Base):
     subscription_tier = Column(SQLEnum(SubscriptionTier), default=SubscriptionTier.free)
     email_verified = Column(Boolean, default=False)
     two_factor_enabled = Column(Boolean, default=False)
+    two_factor_secret = Column(String, nullable=True)
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at = Column(TIMESTAMP(timezone=True), onupdate=func.now())
     last_login = Column(TIMESTAMP(timezone=True))

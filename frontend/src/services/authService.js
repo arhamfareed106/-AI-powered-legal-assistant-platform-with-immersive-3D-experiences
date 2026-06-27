@@ -69,4 +69,22 @@ export const authService = {
     });
     return response.data;
   },
+
+  // 2FA Setup
+  setup2FA: async () => {
+    const response = await api.post('/api/v1/auth/2fa/setup');
+    return response.data;
+  },
+
+  // 2FA Verify
+  verify2FA: async (code) => {
+    const response = await api.post('/api/v1/auth/2fa/verify', { code });
+    return response.data;
+  },
+
+  // 2FA Disable
+  disable2FA: async () => {
+    const response = await api.post('/api/v1/auth/2fa/disable');
+    return response.data;
+  },
 };
