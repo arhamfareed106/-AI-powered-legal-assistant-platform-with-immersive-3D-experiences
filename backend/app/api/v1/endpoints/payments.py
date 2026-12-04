@@ -6,7 +6,7 @@ import stripe
 from datetime import datetime
 
 from app.db.session import get_db
-from app.db.models import Payment, User
+from app.db.base import Payment, User
 from app.api.v1.dependencies.auth import get_current_user
 from app.schemas.payment import PaymentResponse, PaymentCreate, PaymentIntentResponse
-from app.core.config import settings
+from app.config import settings

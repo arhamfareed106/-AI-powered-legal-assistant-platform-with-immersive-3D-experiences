@@ -158,19 +158,6 @@ const chatSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    archiveConversation: (state, action) => {
-      const index = state.conversations.findIndex((c) => c.id === action.payload);
-      if (index !== -1) {
-        state.conversations[index].status = 'archived';
-      }
-    },
-    deleteConversation: (state, action) => {
-      state.conversations = state.conversations.filter((c) => c.id !== action.payload);
-      if (state.currentConversation?.id === action.payload) {
-        state.currentConversation = null;
-        state.messages = [];
-      }
-    },
   },
   extraReducers: (builder) => {
     builder
@@ -268,8 +255,6 @@ export const {
   setCurrentConversation,
   setSuggestions,
   clearError,
-  archiveConversation,
-  deleteConversation,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

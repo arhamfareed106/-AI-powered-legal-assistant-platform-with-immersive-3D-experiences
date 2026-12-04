@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { authService } from '../services/authService';
 import { STORAGE_KEYS } from '../utils/constants';
+import { mockUser, enableDemoMode, disableDemoMode, isDemoMode } from '../data/mockData';
 
 // Load initial state from localStorage
 const loadAuthState = () => {
@@ -158,6 +159,27 @@ const authSlice = createSlice({
       localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
       localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
       localStorage.removeItem(STORAGE_KEYS.USER_PREFERENCES);
+      disableDemoMode();
+    },
+    enterDemoMode: (state) => {
+      state.isAuthenticated = true;
+      state.user = mockUser;
+      state.token = 'demo-token-' + Date.now();
+      state.error = null;
+      state.loading = false;
+      enableDemoMode();
+      localStorage.setItem(STORAGE_KEYS.USER_PREFERENCES, JSON.stringify(mockUser));
+    },
+    exitDemoMode: (state) => {
+      state.token = null;
+      state.refreshToken = null;
+      state.user = null;
+      state.isAuthenticated = false;
+      state.error = null;
+      disableDemoMode();
+      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.USER_PREFERENCES);
     },
   },
   extraReducers: (builder) => {
@@ -231,5 +253,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearError, setToken, logoutLocal } = authSlice.actions;
+export const { clearError, setToken, logoutLocal, enterDemoMode, exitDemoMode } = authSlice.actions;
 export default authSlice.reducer;

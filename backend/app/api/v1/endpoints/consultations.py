@@ -9,4 +9,4 @@ from app.db.models import Consultation, User, ConsultationStatus
 from app.api.v1.dependencies.auth import get_current_user
 from app.schemas.consultation import ConsultationCreate, ConsultationUpdate, ConsultationResponse
 from app.core.email import send_email
-from app.core.config import settings
+from app.config import settings

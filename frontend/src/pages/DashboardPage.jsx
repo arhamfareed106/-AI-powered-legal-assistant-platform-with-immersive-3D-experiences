@@ -1,24 +1,69 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../utils/constants';
+import { 
+  mockCases, 
+  mockConsultations, 
+  mockAnalytics, 
+  mockNotifications,
+  isDemoMode 
+} from '../data/mockData';
 
 const DashboardPage = () => {
   const { user } = useSelector((state) => state.auth);
+  const isDemo = isDemoMode();
 
+  // Use mock data in demo mode
   const stats = [
-    { label: 'Total Cases', value: '12', icon: '📁', change: '+2 this month' },
-    { label: 'Documents', value: '48', icon: '📄', change: '+5 this week' },
-    { label: 'Consultations', value: '8', icon: '💬', change: '3 upcoming' },
-    { label: 'Tasks', value: '15', icon: '✅', change: '5 pending' },
+    { 
+      label: 'Total Cases', 
+      value: isDemo ? mockAnalytics.totalCases : '12', 
+      icon: '📁', 
+      change: isDemo ? `${mockAnalytics.activeCases} active` : '+2 this month',
+      link: ROUTES.CASES || '/cases'
+    },
+    { 
+      label: 'Documents', 
+      value: isDemo ? mockAnalytics.totalDocuments : '48', 
+      icon: '📄', 
+      change: isDemo ? `${mockAnalytics.documentsThisMonth} this month` : '+5 this week',
+      link: ROUTES.DOCUMENTS || '/documents'
+    },
+    { 
+      label: 'Consultations', 
+      value: isDemo ? mockAnalytics.totalConsultations : '8', 
+      icon: '💬', 
+      change: isDemo ? `${mockAnalytics.upcomingConsultations} upcoming` : '3 upcoming',
+      link: ROUTES.CONSULTATIONS || '/consultations'
+    },
+    { 
+      label: 'AI Chats', 
+      value: isDemo ? mockAnalytics.aiInteractions : '15', 
+      icon: '🤖', 
+      change: isDemo ? `${mockAnalytics.averageResponseTime}s avg response` : '5 today',
+      link: ROUTES.CHAT
+    },
   ];
 
-  const recentCases = [
+  const recentCases = isDemo ? mockCases.slice(0, 3) : [
     { id: 1, title: 'Smith v. Johnson', status: 'Active', date: '2024-01-15', type: 'Civil Litigation' },
     { id: 2, title: 'ABC Corp Contract Review', status: 'Pending', date: '2024-01-14', type: 'Corporate Law' },
     { id: 3, title: 'Estate Planning - Doe Family', status: 'Completed', date: '2024-01-10', type: 'Estate Planning' },
   ];
 
-  const upcomingTasks = [
+  const upcomingConsultations = isDemo ? mockConsultations.filter(c => c.status === 'scheduled').slice(0, 3) : [];
+
+  const recentNotifications = isDemo ? mockNotifications.slice(0, 5) : [];
+
+  // Mock upcoming tasks
+  const upcomingTasks = isDemo ? [
+    { id: 1, title: 'Review employment contract analysis', due: 'Tomorrow', priority: 'High' },
+    { id: 2, title: 'Follow up on trademark application', due: 'Mar 20', priority: 'Medium' },
+    { id: 3, title: 'Prepare for business formation consultation', due: 'Mar 22', priority: 'Medium' },
+    { id: 4, title: 'Sign NDA with Tech Corp', due: 'Mar 25', priority: 'Low' },
+  ] : [
     { id: 1, title: 'File motion brief', due: 'Tomorrow', priority: 'High' },
     { id: 2, title: 'Client meeting - John Smith', due: 'Jan 20', priority: 'Medium' },
     { id: 3, title: 'Review contract amendments', due: 'Jan 22', priority: 'Medium' },

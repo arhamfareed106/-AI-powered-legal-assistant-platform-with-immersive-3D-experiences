@@ -22,6 +22,7 @@ const ForgotPassword = React.lazy(() => import('./components/auth/ForgotPassword
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import LoadingSpinner from './components/common/LoadingSpinner';
+import DemoBanner from './components/common/DemoBanner';
 
 // Protected route wrapper
 const ProtectedRoute = ({ children, requireAuth = true }) => {
@@ -54,6 +55,7 @@ function App() {
       <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
         <Suspense fallback={<PageLoader />}>
           <Navbar />
+          <DemoBanner />
           <main className="flex-1">
             <Routes>
               {/* Public routes */}

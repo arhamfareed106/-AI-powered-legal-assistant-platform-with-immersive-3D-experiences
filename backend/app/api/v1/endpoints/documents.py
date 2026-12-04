@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.base import User, Document, DocumentType
 from app.api.v1.dependencies.auth import get_current_user
-from app.core.config import settings
+from app.config import settings
 from app.core.ai_engine import LegalAIEngine
 
 router = APIRouter()

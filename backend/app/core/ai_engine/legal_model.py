@@ -337,15 +337,16 @@ class LegalAIEngine:
         # Initialize OpenAI async client
         self.client: Optional[AsyncOpenAI] = None
         self._init_error: Optional[Exception] = None
+        
+        # Logging (initialize before _initialize_clients)
+        self.logger = logging.getLogger(self.__class__.__name__)
+        
         self._initialize_clients()
 
         # Rate limiter
         self.rate_limiter = RateLimiter(
             calls_per_minute=calls_per_minute, max_concurrent=max_concurrent
         )
-
-        # Logging
-        self.logger = logging.getLogger(self.__class__.__name__)
 
     def _initialize_clients(self) -> None:
         """Initialize OpenAI async client with proper error handling."""
@@ -364,13 +365,13 @@ class LegalAIEngine:
         except AuthenticationError as exc:
             self._init_error = OpenAIAuthenticationError(
                 "Invalid OpenAI API key. Please verify your API key."
-            ) from exc
+            )
             self.logger.error("Authentication failed: %s", exc)
             raise self._init_error
         except Exception as exc:  # pragma: no cover - broad for robustness
             self._init_error = OpenAIConnectionError(
                 f"Failed to initialize OpenAI client: {exc}"
-            ) from exc
+            )
             self.logger.error("Client initialization failed: %s", exc)
             raise self._init_error
 
@@ -469,7 +470,7 @@ class LegalAIEngine:
                 last_exception = LegalAIRateLimitError(
                     f"Rate limit exceeded (attempt {attempt}/{self.max_retries}). "
                     "Consider lowering calls_per_minute in RateLimiter."
-                ) from exc
+                )
                 wait_time = 2 ** attempt  # exponential backoff
                 self.logger.warning("Rate limited, waiting %ds", wait_time)
                 await asyncio.sleep(wait_time)
@@ -477,7 +478,7 @@ class LegalAIEngine:
             except (APIConnectionError, APIError) as exc:
                 last_exception = OpenAIConnectionError(
                     f"OpenAI API error on attempt {attempt}: {exc}"
-                ) from exc
+                )
                 if attempt < self.max_retries:
                     await asyncio.sleep(1.0 * attempt)
                     continue
@@ -486,7 +487,7 @@ class LegalAIEngine:
             except Exception as exc:  # pragma: no cover - broad for safety
                 last_exception = LegalAIProcessingError(
                     f"Unexpected error during generation: {exc}"
-                ) from exc
+                )
                 if attempt < self.max_retries:
                     await asyncio.sleep(1.0 * attempt)
                     continue

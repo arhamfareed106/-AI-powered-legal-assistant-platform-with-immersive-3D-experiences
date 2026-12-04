@@ -1,9 +1,19 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useDispatch } from 'react-redux';
 import { ROUTES, PRACTICE_AREAS } from '../utils/constants';
+import { enterDemoMode } from '../store/authSlice';
 
 const HomePage = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleTryDemo = () => {
+    dispatch(enterDemoMode());
+    navigate(ROUTES.DASHBOARD);
+  };
+
   const features = [
     {
       icon: '🤖',
@@ -99,7 +109,16 @@ const HomePage = () => {
                 <Link to={ROUTES.REGISTER} className="btn-gold text-center">
                   Start Free Trial
                 </Link>
-                <Link to={ROUTES.ABOUT} className="px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-lg hover:bg-white/20 transition-colors text-center">
+                <button 
+                  onClick={handleTryDemo}
+                  className="px-8 py-4 bg-white/10 hover:bg-white/20 text-white border-2 border-white/30 rounded-lg font-medium transition-all duration-300 backdrop-blur-sm hover:scale-105"
+                >
+                  🎯 Try Demo (No Sign-up)
+                </button>
+                <Link
+                  to={ROUTES.CHAT}
+                  className="px-8 py-4 bg-transparent border-2 border-white/30 text-white rounded-lg font-medium hover:bg-white/10 transition-all duration-300 text-center"
+                >
                   Learn More
                 </Link>
               </div>

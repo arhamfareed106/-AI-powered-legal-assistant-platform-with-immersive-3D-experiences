@@ -1,0 +1,481 @@
+// Mock data for demo/exploration mode without authentication
+
+export const mockUser = {
+  id: 'demo-user-123',
+  email: 'demo@ailawyer.com',
+  full_name: 'Demo User',
+  role: 'client',
+  subscription_tier: 'premium',
+  email_verified: true,
+  two_factor_enabled: false,
+  created_at: '2024-01-15T10:00:00Z',
+  avatar: null,
+  phone: '+1 (555) 123-4567',
+  address: '123 Legal Street, Law City, LC 12345',
+  company: 'Demo Corporation',
+};
+
+export const mockConversations = [
+  {
+    id: 'conv-1',
+    title: 'Employment Contract Review',
+    created_at: '2024-03-01T14:30:00Z',
+    updated_at: '2024-03-01T16:45:00Z',
+    status: 'active',
+    message_count: 12,
+    last_message: 'Based on the contract review, I recommend...',
+  },
+  {
+    id: 'conv-2',
+    title: 'Intellectual Property Question',
+    created_at: '2024-02-28T09:15:00Z',
+    updated_at: '2024-02-28T10:30:00Z',
+    status: 'active',
+    message_count: 8,
+    last_message: 'For trademark registration, you should consider...',
+  },
+  {
+    id: 'conv-3',
+    title: 'Real Estate Purchase Agreement',
+    created_at: '2024-02-25T11:00:00Z',
+    updated_at: '2024-02-25T12:15:00Z',
+    status: 'archived',
+    message_count: 15,
+    last_message: 'The closing process typically involves...',
+  },
+  {
+    id: 'conv-4',
+    title: 'Business Formation Advice',
+    created_at: '2024-02-20T13:45:00Z',
+    updated_at: '2024-02-20T15:00:00Z',
+    status: 'active',
+    message_count: 10,
+    last_message: 'LLC vs Corporation comparison complete.',
+  },
+];
+
+export const mockMessages = {
+  'conv-1': [
+    {
+      id: 'msg-1',
+      role: 'user',
+      content: 'I need help reviewing my employment contract. Can you help?',
+      timestamp: '2024-03-01T14:30:00Z',
+    },
+    {
+      id: 'msg-2',
+      role: 'assistant',
+      content: 'Of course! I\'d be happy to help you review your employment contract. Please share the key terms or upload the document, and I\'ll analyze it for:\n\n1. Compensation and benefits\n2. Non-compete clauses\n3. Termination conditions\n4. Intellectual property rights\n5. Any unusual or concerning provisions\n\nWhat specific aspects are you most concerned about?',
+      timestamp: '2024-03-01T14:31:00Z',
+    },
+    {
+      id: 'msg-3',
+      role: 'user',
+      content: 'The non-compete clause seems very broad. It says I can\'t work in the same industry for 2 years within a 100-mile radius.',
+      timestamp: '2024-03-01T14:35:00Z',
+    },
+    {
+      id: 'msg-4',
+      role: 'assistant',
+      content: '🚨 **Important Analysis**\n\nYour concern is valid. This non-compete clause appears overly restrictive:\n\n**Key Issues:**\n- **Duration**: 2 years is on the longer end and may be unenforceable in some states\n- **Geographic Scope**: 100-mile radius could be reasonable or excessive depending on your industry and location\n- **Industry Restriction**: Complete industry ban is very broad\n\n**Recommendations:**\n1. **Negotiate** - Request narrower scope (specific roles, not entire industry)\n2. **Time Reduction** - Try to reduce to 6-12 months\n3. **Geographic Limitation** - Define specific cities/counties instead of radius\n4. **Carve-outs** - Add exceptions for certain types of work\n\n**State Law Considerations:**\nNon-compete enforceability varies by state. Some states (like California) largely prohibit them. What state are you in?\n\nWould you like me to draft suggested revisions to this clause?',
+      timestamp: '2024-03-01T14:38:00Z',
+      metadata: { confidence: 0.92, sources: ['Employment Law', 'Contract Law'] },
+    },
+    {
+      id: 'msg-5',
+      role: 'user',
+      content: 'I\'m in New York. Yes, please draft suggested revisions.',
+      timestamp: '2024-03-01T14:42:00Z',
+    },
+    {
+      id: 'msg-6',
+      role: 'assistant',
+      content: '**Suggested Revised Non-Compete Clause (New York)**\n\n*Original Clause (Overly Broad):*\n> "Employee agrees not to work in the same industry for two (2) years within a 100-mile radius of Company\'s headquarters."\n\n*Recommended Revision:*\n> "Employee agrees that for a period of twelve (12) months following termination of employment, Employee shall not directly engage in business activities that are substantially similar to Employee\'s specific role and responsibilities at Company, within the counties of [specific counties where Company operates]. This restriction shall not prevent Employee from:\n> \n> (a) Working in the same general industry in a non-competing capacity\n> (b) Accepting employment with clients or vendors of Company in non-soliciting roles\n> (c) Engaging in consulting work that does not directly compete with Company\'s core business offerings\n> \n> This restriction is limited to protecting Company\'s legitimate business interests and trade secrets. Employee acknowledges this restriction is reasonable in duration and scope."\n\n**Key Improvements:**\n✅ Reduced from 24 to 12 months\n✅ Limited to specific role, not entire industry\n✅ Geographic scope narrowed to operating counties\n✅ Added carve-out exceptions\n✅ Tied to legitimate business interests\n\n**Next Steps:**\n1. Present this revision to your employer\n2. Consider consulting an employment attorney for state-specific review\n3. Negotiate other terms simultaneously (severance, intellectual property, etc.)\n\nWould you like help with any other contract provisions?',
+      timestamp: '2024-03-01T14:45:00Z',
+    },
+  ],
+  'conv-2': [
+    {
+      id: 'msg-7',
+      role: 'user',
+      content: 'I have a logo for my startup. Should I trademark it?',
+      timestamp: '2024-02-28T09:15:00Z',
+    },
+    {
+      id: 'msg-8',
+      role: 'assistant',
+      content: '**Trademark Protection Analysis**\n\nYes, trademarking your logo is generally a smart move for startups! Here\'s why:\n\n**Benefits:**\n✅ **Exclusive Rights** - Prevents others from using similar marks\n✅ **Brand Protection** - Establishes ownership nationwide\n✅ **Legal Presumption** - Easier to prove infringement\n✅ **Asset Value** - Increases company valuation\n✅ **® Symbol** - Professional credibility\n\n**Process Overview:**\n1. **Trademark Search** ($300-500) - Check for conflicts\n2. **Application Filing** ($250-350 per class + attorney fees)\n3. **Examination** (3-6 months)\n4. **Publication** (30-day opposition period)\n5. **Registration** (if no opposition)\n\n**Timeline:** 8-12 months typically\n\n**Before You File:**\n- Ensure your logo is distinctive (not generic)\n- Check state and federal databases\n- Identify proper trademark class(es)\n- Consider comprehensive trademark search\n\n**Questions:**\n1. Are you currently using the logo in commerce?\n2. What products/services does your startup offer?\n3. Have you done any preliminary searches?\n\nI can help you understand the process better!',
+      timestamp: '2024-02-28T09:18:00Z',
+    },
+  ],
+  'conv-4': [
+    {
+      id: 'msg-9',
+      role: 'user',
+      content: 'Should I form an LLC or Corporation for my tech startup?',
+      timestamp: '2024-02-20T13:45:00Z',
+    },
+    {
+      id: 'msg-10',
+      role: 'assistant',
+      content: '**LLC vs Corporation: Tech Startup Analysis**\n\n## Corporation (C-Corp or S-Corp) ✅ Recommended for Tech Startups\n\n**Best if:**\n- Planning to raise venture capital\n- Want to offer stock options to employees\n- Anticipating significant growth/exit\n- Multiple founders\n\n**Advantages:**\n- Preferred by investors (especially C-Corp)\n- Easy to issue different stock classes\n- Unlimited shareholders\n- Clear equity structure\n- Can convert to public company\n\n**Disadvantages:**\n- More formalities (board meetings, minutes)\n- Double taxation for C-Corp (but not issue if reinvesting)\n- More expensive to maintain\n\n---\n\n## LLC 🤔 Consider if:\n\n**Best if:**\n- Bootstrapping (no outside investment)\n- Small team (1-3 people)\n- Want simple management\n- Pass-through taxation important\n\n**Advantages:**\n- Simpler management structure\n- Pass-through taxation\n- Flexible profit distribution\n- Less paperwork\n\n**Disadvantages:**\n- Harder to raise VC funding\n- No stock options (only profit interests)\n- Less attractive to investors\n- Can\'t go public\n\n---\n\n**My Recommendation for Tech Startup:**\n**Form a Delaware C-Corporation** 🎯\n\n**Why:**\n1. Standard for venture-backed companies\n2. Future-proofs for investment\n3. Employee equity is straightforward\n4. Well-established legal framework\n5. Easy to grant stock options\n\n**Next Steps:**\n1. Incorporate in Delaware (even if operating elsewhere)\n2. File foreign qualification in your home state\n3. Set up 83(b) election for founder stock\n4. Create vesting schedules\n5. Adopt stock option plan\n\nWould you like detailed incorporation steps or help with founder agreements?',
+      timestamp: '2024-02-20T13:50:00Z',
+    },
+  ],
+};
+
+export const mockDocuments = [
+  {
+    id: 'doc-1',
+    title: 'Non-Disclosure Agreement - Tech Corp',
+    type: 'contract',
+    created_at: '2024-03-05T10:00:00Z',
+    updated_at: '2024-03-05T10:00:00Z',
+    size: 245000,
+    status: 'completed',
+    is_public: false,
+    summary: 'Bilateral NDA for technology partnership discussions',
+    risk_level: 'Low',
+    tags: ['NDA', 'Partnership', 'Technology'],
+  },
+  {
+    id: 'doc-2',
+    title: 'Employment Agreement - Senior Developer',
+    type: 'contract',
+    created_at: '2024-03-01T14:30:00Z',
+    updated_at: '2024-03-01T16:45:00Z',
+    size: 387000,
+    status: 'in_review',
+    is_public: false,
+    summary: 'Full-time employment contract with equity compensation',
+    risk_level: 'Medium',
+    tags: ['Employment', 'Contract', 'Tech'],
+  },
+  {
+    id: 'doc-3',
+    title: 'Software License Agreement',
+    type: 'contract',
+    created_at: '2024-02-28T09:00:00Z',
+    updated_at: '2024-02-28T11:30:00Z',
+    size: 523000,
+    status: 'completed',
+    is_public: false,
+    summary: 'Enterprise software licensing terms and conditions',
+    risk_level: 'Medium',
+    tags: ['License', 'Software', 'IP'],
+  },
+  {
+    id: 'doc-4',
+    title: 'Real Estate Purchase Agreement',
+    type: 'pleading',
+    created_at: '2024-02-25T11:00:00Z',
+    updated_at: '2024-02-25T12:15:00Z',
+    size: 892000,
+    status: 'completed',
+    is_public: false,
+    summary: 'Residential property purchase contract with contingencies',
+    risk_level: 'Low',
+    tags: ['Real Estate', 'Purchase', 'Property'],
+  },
+  {
+    id: 'doc-5',
+    title: 'Shareholder Agreement Draft',
+    type: 'contract',
+    created_at: '2024-02-20T13:00:00Z',
+    updated_at: '2024-02-20T15:30:00Z',
+    size: 456000,
+    status: 'draft',
+    is_public: false,
+    summary: 'Founder shareholder agreement with vesting schedule',
+    risk_level: 'High',
+    tags: ['Corporate', 'Equity', 'Founders'],
+  },
+  {
+    id: 'doc-6',
+    title: 'Terms of Service - Web Platform',
+    type: 'contract',
+    created_at: '2024-02-15T10:00:00Z',
+    updated_at: '2024-02-15T14:00:00Z',
+    size: 198000,
+    status: 'completed',
+    is_public: true,
+    summary: 'Standard terms of service for SaaS platform',
+    risk_level: 'Low',
+    tags: ['ToS', 'Legal', 'Web'],
+  },
+];
+
+export const mockCases = [
+  {
+    id: 'case-1',
+    title: 'Contract Dispute - XYZ Corp',
+    case_number: 'CV-2024-001234',
+    status: 'active',
+    case_type: 'Civil - Contract',
+    court: 'Superior Court, County of Los Angeles',
+    filing_date: '2024-01-15T00:00:00Z',
+    next_hearing: '2024-04-10T09:00:00Z',
+    jurisdiction: 'California',
+    description: 'Breach of contract claim regarding software development services',
+    parties: [
+      { name: 'Demo Corp', role: 'Plaintiff' },
+      { name: 'XYZ Corp', role: 'Defendant' },
+    ],
+    amount_in_controversy: 250000,
+    attorney: 'Sarah Johnson, Esq.',
+    probability_success: 0.75,
+  },
+  {
+    id: 'case-2',
+    title: 'Employment Discrimination Claim',
+    case_number: 'EEOC-2024-5678',
+    status: 'pending',
+    case_type: 'Employment',
+    court: 'EEOC Regional Office',
+    filing_date: '2024-02-01T00:00:00Z',
+    next_hearing: '2024-03-25T14:00:00Z',
+    jurisdiction: 'Federal',
+    description: 'Wrongful termination and age discrimination allegations',
+    parties: [
+      { name: 'John Smith', role: 'Complainant' },
+      { name: 'Demo Corp', role: 'Respondent' },
+    ],
+    amount_in_controversy: 150000,
+    attorney: 'Michael Chen, Esq.',
+    probability_success: 0.60,
+  },
+  {
+    id: 'case-3',
+    title: 'Trademark Infringement',
+    case_number: 'CV-2023-009876',
+    status: 'closed',
+    case_type: 'Intellectual Property',
+    court: 'US District Court, Central District of California',
+    filing_date: '2023-11-10T00:00:00Z',
+    close_date: '2024-02-28T00:00:00Z',
+    jurisdiction: 'Federal',
+    description: 'Trademark infringement claim settled out of court',
+    parties: [
+      { name: 'Demo Corp', role: 'Plaintiff' },
+      { name: 'Infringing Co', role: 'Defendant' },
+    ],
+    amount_in_controversy: 500000,
+    settlement_amount: 325000,
+    attorney: 'Patricia Wong, Esq.',
+    outcome: 'Settled - Favorable',
+  },
+];
+
+export const mockConsultations = [
+  {
+    id: 'consult-1',
+    title: 'Initial Business Formation Consultation',
+    scheduled_at: '2024-03-15T10:00:00Z',
+    duration_minutes: 60,
+    consultation_type: 'video',
+    status: 'scheduled',
+    lawyer: {
+      id: 'lawyer-1',
+      name: 'Sarah Johnson',
+      specialty: 'Corporate Law',
+      rating: 4.9,
+      avatar: null,
+      bar_number: 'CA-123456',
+      experience_years: 15,
+    },
+    notes: 'Discuss LLC vs Corporation for tech startup, founder agreements, and equity structure.',
+    meeting_link: 'https://meet.ailawyer.com/demo-meeting-1',
+    cost: 0,
+  },
+  {
+    id: 'consult-2',
+    title: 'Contract Review Session',
+    scheduled_at: '2024-03-20T14:30:00Z',
+    duration_minutes: 45,
+    consultation_type: 'video',
+    status: 'scheduled',
+    lawyer: {
+      id: 'lawyer-2',
+      name: 'Michael Chen',
+      specialty: 'Contract Law',
+      rating: 4.8,
+      avatar: null,
+      bar_number: 'NY-789012',
+      experience_years: 12,
+    },
+    notes: 'Review employment agreement and non-compete clause',
+    meeting_link: 'https://meet.ailawyer.com/demo-meeting-2',
+    cost: 0,
+  },
+  {
+    id: 'consult-3',
+    title: 'IP Strategy Discussion',
+    scheduled_at: '2024-02-28T11:00:00Z',
+    duration_minutes: 60,
+    consultation_type: 'video',
+    status: 'completed',
+    lawyer: {
+      id: 'lawyer-3',
+      name: 'Patricia Wong',
+      specialty: 'Intellectual Property',
+      rating: 5.0,
+      avatar: null,
+      bar_number: 'CA-345678',
+      experience_years: 18,
+    },
+    notes: 'Trademark registration process and patent considerations',
+    meeting_link: 'https://meet.ailawyer.com/demo-meeting-3',
+    cost: 0,
+    summary: 'Discussed trademark application process, timeline, and costs. Reviewed logo design for distinctiveness.',
+  },
+];
+
+export const mockPayments = [
+  {
+    id: 'pay-1',
+    amount: 99.00,
+    currency: 'USD',
+    status: 'succeeded',
+    description: 'Premium Plan - Monthly Subscription',
+    created_at: '2024-03-01T00:00:00Z',
+    payment_method: 'card',
+    last4: '4242',
+    receipt_url: '#',
+  },
+  {
+    id: 'pay-2',
+    amount: 250.00,
+    currency: 'USD',
+    status: 'succeeded',
+    description: 'Document Review Service',
+    created_at: '2024-02-15T00:00:00Z',
+    payment_method: 'card',
+    last4: '4242',
+    receipt_url: '#',
+  },
+  {
+    id: 'pay-3',
+    amount: 99.00,
+    currency: 'USD',
+    status: 'succeeded',
+    description: 'Premium Plan - Monthly Subscription',
+    created_at: '2024-02-01T00:00:00Z',
+    payment_method: 'card',
+    last4: '4242',
+    receipt_url: '#',
+  },
+];
+
+export const mockAnalytics = {
+  totalCases: 12,
+  activeCases: 3,
+  completedCases: 8,
+  pendingCases: 1,
+  totalDocuments: 28,
+  documentsThisMonth: 6,
+  totalConsultations: 15,
+  upcomingConsultations: 2,
+  aiInteractions: 147,
+  averageResponseTime: 2.3, // seconds
+  casesOverTime: [
+    { month: 'Sep', cases: 2 },
+    { month: 'Oct', cases: 3 },
+    { month: 'Nov', cases: 1 },
+    { month: 'Dec', cases: 4 },
+    { month: 'Jan', cases: 5 },
+    { month: 'Feb', cases: 3 },
+    { month: 'Mar', cases: 3 },
+  ],
+  documentsByType: [
+    { type: 'Contracts', count: 12 },
+    { type: 'Pleadings', count: 8 },
+    { type: 'Briefs', count: 5 },
+    { type: 'Evidence', count: 3 },
+  ],
+  casesByStatus: [
+    { status: 'Active', count: 3, percentage: 25 },
+    { status: 'Pending', count: 1, percentage: 8.3 },
+    { status: 'Completed', count: 8, percentage: 66.7 },
+  ],
+};
+
+export const mockLegalResources = [
+  {
+    id: 'res-1',
+    title: 'Understanding Non-Compete Agreements',
+    category: 'Employment Law',
+    description: 'Comprehensive guide to non-compete clauses, enforceability by state, and negotiation strategies.',
+    link: '#',
+    type: 'Guide',
+  },
+  {
+    id: 'res-2',
+    title: 'Startup Legal Checklist',
+    category: 'Business Formation',
+    description: 'Essential legal steps for launching a startup, from incorporation to IP protection.',
+    link: '#',
+    type: 'Checklist',
+  },
+  {
+    id: 'res-3',
+    title: 'Contract Review Best Practices',
+    category: 'Contract Law',
+    description: 'Learn how to identify red flags and key terms when reviewing legal contracts.',
+    link: '#',
+    type: 'Video',
+  },
+];
+
+export const mockNotifications = [
+  {
+    id: 'notif-1',
+    type: 'consultation',
+    title: 'Upcoming Consultation',
+    message: 'Your consultation with Sarah Johnson is scheduled for March 15 at 10:00 AM',
+    timestamp: '2024-03-14T09:00:00Z',
+    read: false,
+    link: '/consultations',
+  },
+  {
+    id: 'notif-2',
+    type: 'case',
+    title: 'Case Update',
+    message: 'Next hearing for Contract Dispute - XYZ Corp scheduled for April 10',
+    timestamp: '2024-03-10T14:30:00Z',
+    read: false,
+    link: '/cases/case-1',
+  },
+  {
+    id: 'notif-3',
+    type: 'document',
+    title: 'Document Ready',
+    message: 'Your NDA review is complete and ready for download',
+    timestamp: '2024-03-05T11:00:00Z',
+    read: true,
+    link: '/documents/doc-1',
+  },
+  {
+    id: 'notif-4',
+    type: 'payment',
+    title: 'Payment Successful',
+    message: 'Your subscription payment of $99.00 was processed successfully',
+    timestamp: '2024-03-01T00:05:00Z',
+    read: true,
+    link: '/billing',
+  },
+];
+
+// Demo mode flag
+export const DEMO_MODE_KEY = 'ailawyer_demo_mode';
+
+export const enableDemoMode = () => {
+  localStorage.setItem(DEMO_MODE_KEY, 'true');
+};
+
+export const disableDemoMode = () => {
+  localStorage.removeItem(DEMO_MODE_KEY);
+};
+
+export const isDemoMode = () => {
+  return localStorage.getItem(DEMO_MODE_KEY) === 'true';
+};
